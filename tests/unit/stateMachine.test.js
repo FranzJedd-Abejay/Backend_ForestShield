@@ -1,0 +1,76 @@
+'use strict';
+
+const {
+  request,
+  app,
+  fixtures,
+  createIncident,
+  transitionIncident,
+} = require('../helpers');
+const database = require('../../src/config/database');
+const statusHistoryRepository = require('../../src/repositories/statusHistory.repository');
+
+describe('Incident state machine transactions', () => {
+  test('transitions SUBMITTED to UNDER_REVIEW and appends history', async () => {
+    const created = await createIncident(fixtures().tokens.reporter);
+    const incidentId = created.body.data.incident.id;
+    const response = await transitionIncident(incidentId, fixtures().tokens.admin, 'UNDER_REVIEW');
+
+    expect(response.status).toBe(200);
+    expect(response.body.data.incident.status).toBe('UNDER_REVIEW');
+    const history = await database('status_history').where({ incident_id: incidentId });
+    expect(history).toHaveLength(2);
+    expect(history[1].from_status).toBe('SUBMITTED');
+    expect(history[1].to_status).toBe('UNDER_REVIEW');
+  });
+
+  test('rejects the illegal SUBMITTED to RESOLVED transition', async () => {
+    const created = await createIncident(fixtures().tokens.reporter);
+    const response = await transitionIncident(
+      created.body.data.incident.id,
+      fixtures().tokens.admin,
+      'RESOLVED',
+    );
+
+    expect(response.status).toBe(409);
+    expect(response.body.error.code).toBe('INVALID_TRANSITION');
+  });
+
+  test('does not allow a reporter to withdraw an incident under review', async () => {
+    const created = await createIncident(fixtures().tokens.reporter);
+    const incidentId = created.body.data.incident.id;
+    const transitioned = await transitionIncident(incidentId, fixtures().tokens.admin, 'UNDER_REVIEW');
+    expect(transitioned.status).toBe(200);
+
+    const response = await request(app)
+      .delete(`/api/incidents/${incidentId}`)
+      .set('Authorization', `Bearer ${fixtures().tokens.reporter}`);
+
+    expect(response.status).toBe(409);
+  });
+
+  test('rolls back the status update if status history insertion fails', async () => {
+    const created = await createIncident(fixtures().tokens.reporter);
+    const incidentId = created.body.data.incident.id;
+    const appendSpy = jest.spyOn(statusHistoryRepository, 'append')
+      .mockRejectedValueOnce(new Error('forced audit insert failure'));
+    const errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+
+    try {
+      const response = await transitionIncident(
+        incidentId,
+        fixtures().tokens.admin,
+        'UNDER_REVIEW',
+      );
+      expect(response.status).toBe(500);
+      const incident = await database('incidents').where({ id: incidentId }).first();
+      const history = await database('status_history').where({ incident_id: incidentId });
+      expect(incident.status).toBe('SUBMITTED');
+      expect(history).toHaveLength(1);
+      expect(history[0].to_status).toBe('SUBMITTED');
+    } finally {
+      appendSpy.mockRestore();
+      errorSpy.mockRestore();
+    }
+  });
+});
