@@ -1,6 +1,5 @@
 'use strict';
-
-const assignmentService = require('../services/assignment.service');
+const assignmentService = require('../services/assignment.service'); // Provides business operations for assignment workflows.
 
 async function create(req, res) {
   const result = await assignmentService.createAssignment(req.params.id, req.body, req.user);

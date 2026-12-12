@@ -1,7 +1,6 @@
 'use strict';
-
-const path = require('node:path');
-const dotenv = require('dotenv');
+const path = require('node:path'); // Provides platform-aware filesystem path utilities.
+const dotenv = require('dotenv'); // Loads environment variables from dotenv files.
 
 dotenv.config();
 

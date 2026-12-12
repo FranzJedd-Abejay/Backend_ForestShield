@@ -1,6 +1,5 @@
 'use strict';
-
-const env = require('./src/config/env');
+const env = require('./src/config/env'); // Provides validated runtime environment configuration.
 
 function mysqlConnection(connectionString) {
   const parsed = new URL(connectionString);

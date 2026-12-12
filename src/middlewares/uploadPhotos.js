@@ -1,7 +1,6 @@
 'use strict';
-
-const multer = require('multer');
-const AppError = require('../utils/AppError');
+const multer = require('multer'); // Parses multipart file uploads.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const upload = multer({

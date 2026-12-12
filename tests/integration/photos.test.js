@@ -1,13 +1,28 @@
+/**
+ * @file tests/integration/photos.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Exercises photo upload and management behavior, including image processing, through the API.
+ * @signature Jest describe()/test() / Supertest request(app)
+ * @relationships
+ *   - `sharp`: Processes and validates uploaded images.
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ */
+
 'use strict';
 
-const sharp = require('sharp');
+
+// 2. Third-Party Packages (Express / Knex / Security)
+const sharp = require('sharp'); // Processes and validates uploaded images.
+
+// 3. Internal Project Modules (Layer Relationships)
 const {
   request,
   app,
   fixtures,
   createIncident,
   transitionIncident,
-} = require('../helpers');
+} = require('../helpers'); // Provides shared test helpers and fixtures.
 
 describe('Incident photo uploads', () => {
   test('accepts a 1 MB JPEG, rejects an 8 MB image and a spoofed .exe', async () => {

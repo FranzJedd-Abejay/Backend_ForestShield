@@ -1,6 +1,5 @@
 'use strict';
-
-const fieldUpdateService = require('../services/fieldUpdate.service');
+const fieldUpdateService = require('../services/fieldUpdate.service'); // Provides business operations for fieldupdate workflows.
 
 async function create(req, res) {
   const update = await fieldUpdateService.createUpdate(req.params.id, req.body, req.user);

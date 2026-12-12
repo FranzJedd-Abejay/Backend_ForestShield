@@ -1,6 +1,5 @@
 'use strict';
-
-const dashboardService = require('../services/dashboard.service');
+const dashboardService = require('../services/dashboard.service'); // Provides business operations for dashboard workflows.
 
 async function summary(req, res) {
   const data = await dashboardService.getSummary(req.user);

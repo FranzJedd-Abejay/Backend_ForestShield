@@ -1,6 +1,18 @@
+/**
+ * @file tests/integration/dashboard.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Exercises the dashboard summary endpoint and its role-protected response through the API.
+ * @signature Jest describe()/test() / Supertest request(app)
+ * @relationships
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ */
+
 'use strict';
 
-const { request, app, fixtures } = require('../helpers');
+
+// 3. Internal Project Modules (Layer Relationships)
+const { request, app, fixtures } = require('../helpers'); // Provides shared test helpers and fixtures.
 
 describe('Dashboard analytics API', () => {
   test('allows ADMIN and rejects REPORTER', async () => {

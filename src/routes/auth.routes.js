@@ -1,11 +1,10 @@
 'use strict';
-
-const express = require('express');
-const authController = require('../controllers/auth.controller');
-const authenticateJWT = require('../middlewares/authenticateJWT');
-const { authRateLimiter } = require('../middlewares/rateLimiter');
-const validateRequest = require('../middlewares/validateRequest');
-const authValidator = require('../validators/auth.validator');
+const express = require('express'); // Provides the http application and router framework.
+const authController = require('../controllers/auth.controller'); // Provides http handlers for auth requests.
+const authenticateJWT = require('../middlewares/authenticateJWT'); // Authenticates requests using jwt bearer tokens.
+const { authRateLimiter } = require('../middlewares/rateLimiter'); // Provides configured request rate limiters.
+const validateRequest = require('../middlewares/validateRequest'); // Handles request validation results.
+const authValidator = require('../validators/auth.validator'); // Provides request validation rules for auth endpoints.
 
 const router = express.Router();
 

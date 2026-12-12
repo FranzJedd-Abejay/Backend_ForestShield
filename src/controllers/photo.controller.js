@@ -1,6 +1,5 @@
 'use strict';
-
-const photoService = require('../services/photo.service');
+const photoService = require('../services/photo.service'); // Provides business operations for photo workflows.
 
 function authorizeUpload(req, res, next) {
   photoService.authorizeUpload(req.params.id, req.user).then(

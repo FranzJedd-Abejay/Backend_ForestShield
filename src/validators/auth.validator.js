@@ -1,6 +1,5 @@
 'use strict';
-
-const { body } = require('express-validator');
+const { body } = require('express-validator'); // Provides declarative request validation chains.
 
 const register = [
   body('full_name')

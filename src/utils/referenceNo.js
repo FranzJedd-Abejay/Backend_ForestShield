@@ -1,6 +1,5 @@
 'use strict';
-
-const { randomInt } = require('node:crypto');
+const { randomInt } = require('node:crypto'); // Provides cryptographic and secure random-value utilities.
 
 function generateReferenceNo(date = new Date()) {
   const year = date.getUTCFullYear();

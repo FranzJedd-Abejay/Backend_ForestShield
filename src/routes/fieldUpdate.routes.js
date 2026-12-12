@@ -1,12 +1,11 @@
 'use strict';
-
-const express = require('express');
-const authenticateJWT = require('../middlewares/authenticateJWT');
-const authorizeRoles = require('../middlewares/authorizeRoles');
-const validateRequest = require('../middlewares/validateRequest');
-const { ROLES } = require('../config/constants');
-const fieldUpdateController = require('../controllers/fieldUpdate.controller');
-const fieldUpdateValidator = require('../validators/fieldUpdate.validator');
+const express = require('express'); // Provides the http application and router framework.
+const authenticateJWT = require('../middlewares/authenticateJWT'); // Authenticates requests using jwt bearer tokens.
+const authorizeRoles = require('../middlewares/authorizeRoles'); // Enforces role-based authorization.
+const validateRequest = require('../middlewares/validateRequest'); // Handles request validation results.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const fieldUpdateController = require('../controllers/fieldUpdate.controller'); // Provides http handlers for fieldupdate requests.
+const fieldUpdateValidator = require('../validators/fieldUpdate.validator'); // Provides request validation rules for fieldupdate endpoints.
 
 const router = express.Router();
 

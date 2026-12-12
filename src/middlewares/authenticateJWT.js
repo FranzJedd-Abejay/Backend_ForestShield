@@ -1,9 +1,8 @@
 'use strict';
-
-const jwt = require('jsonwebtoken');
-const env = require('../config/env');
-const userRepository = require('../repositories/user.repository');
-const AppError = require('../utils/AppError');
+const jwt = require('jsonwebtoken'); // Signs and verifies jwt access tokens.
+const env = require('../config/env'); // Provides validated runtime environment configuration.
+const userRepository = require('../repositories/user.repository'); // Provides knex persistence operations for user data.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 function unauthorized() {
   return new AppError(401, 'UNAUTHORIZED', 'A valid access token is required.');

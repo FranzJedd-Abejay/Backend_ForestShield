@@ -1,11 +1,10 @@
 'use strict';
-
-const bcrypt = require('bcrypt');
-const database = require('../config/database');
-const { ROLES } = require('../config/constants');
-const refreshTokenRepository = require('../repositories/refreshToken.repository');
-const userRepository = require('../repositories/user.repository');
-const AppError = require('../utils/AppError');
+const bcrypt = require('bcrypt'); // Hashes and verifies user passwords.
+const database = require('../config/database'); // Provides the shared knex database instance.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const refreshTokenRepository = require('../repositories/refreshToken.repository'); // Provides knex persistence operations for refreshtoken data.
+const userRepository = require('../repositories/user.repository'); // Provides knex persistence operations for user data.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 const PASSWORD_HASH_COST = 12;
 const PAGE_DEFAULT = 1;

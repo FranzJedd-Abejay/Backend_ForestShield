@@ -1,14 +1,28 @@
+/**
+ * @file tests/unit/stateMachine.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Verifies allowed incident status transitions and their status-history persistence.
+ * @signature Jest describe()/test()/expect()
+ * @relationships
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ *   - `../../src/config/database`: Provides the shared knex database instance.
+ *   - `../../src/repositories/statusHistory.repository`: Provides knex persistence operations for statushistory data.
+ */
+
 'use strict';
 
+
+// 3. Internal Project Modules (Layer Relationships)
 const {
   request,
   app,
   fixtures,
   createIncident,
   transitionIncident,
-} = require('../helpers');
-const database = require('../../src/config/database');
-const statusHistoryRepository = require('../../src/repositories/statusHistory.repository');
+} = require('../helpers'); // Provides shared test helpers and fixtures.
+const database = require('../../src/config/database'); // Provides the shared knex database instance.
+const statusHistoryRepository = require('../../src/repositories/statusHistory.repository'); // Provides knex persistence operations for statushistory data.
 
 describe('Incident state machine transactions', () => {
   test('transitions SUBMITTED to UNDER_REVIEW and appends history', async () => {

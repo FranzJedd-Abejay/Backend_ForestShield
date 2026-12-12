@@ -1,7 +1,6 @@
 'use strict';
-
-const { body, param, query } = require('express-validator');
-const { ROLES } = require('../config/constants');
+const { body, param, query } = require('express-validator'); // Provides declarative request validation chains.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
 
 const userId = param('id').isUUID('4').withMessage('User id must be a UUID.');
 

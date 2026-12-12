@@ -1,7 +1,6 @@
 'use strict';
-
-const { ROLES } = require('../config/constants');
-const AppError = require('../utils/AppError');
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 function authorizeRoles(...roles) {
   const validRoles = new Set(Object.values(ROLES));

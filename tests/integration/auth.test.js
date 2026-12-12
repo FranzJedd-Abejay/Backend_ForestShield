@@ -1,12 +1,28 @@
+/**
+ * @file tests/integration/auth.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Exercises authentication endpoints, credential handling, and token behavior through the test harness.
+ * @signature Jest describe()/test() / Supertest request(app)
+ * @relationships
+ *   - `jsonwebtoken`: Signs and verifies jwt access tokens.
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ *   - `../../src/config/env`: Provides validated runtime environment configuration.
+ */
+
 'use strict';
 
-const jwt = require('jsonwebtoken');
+
+// 2. Third-Party Packages (Express / Knex / Security)
+const jwt = require('jsonwebtoken'); // Signs and verifies jwt access tokens.
+
+// 3. Internal Project Modules (Layer Relationships)
 const {
   request,
   app,
   fixtures,
-} = require('../helpers');
-const env = require('../../src/config/env');
+} = require('../helpers'); // Provides shared test helpers and fixtures.
+const env = require('../../src/config/env'); // Provides validated runtime environment configuration.
 
 describe('Authentication API', () => {
   test('registers a REPORTER without exposing the password hash', async () => {

@@ -1,7 +1,6 @@
 'use strict';
-
-const database = require('../config/database');
-const AppError = require('../utils/AppError');
+const database = require('../config/database'); // Provides the shared knex database instance.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 async function health(req, res, next) {
   try {

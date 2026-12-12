@@ -1,14 +1,13 @@
 'use strict';
-
-const express = require('express');
-const authRoutes = require('./auth.routes');
-const assignmentRoutes = require('./assignment.routes');
-const dashboardRoutes = require('./dashboard.routes');
-const fieldUpdateRoutes = require('./fieldUpdate.routes');
-const healthRoutes = require('./health.routes');
-const incidentRoutes = require('./incident.routes');
-const photoRoutes = require('./photo.routes');
-const userRoutes = require('./user.routes');
+const express = require('express'); // Provides the http application and router framework.
+const authRoutes = require('./auth.routes'); // Provides the express routes for this api area.
+const assignmentRoutes = require('./assignment.routes'); // Provides the express routes for this api area.
+const dashboardRoutes = require('./dashboard.routes'); // Provides the express routes for this api area.
+const fieldUpdateRoutes = require('./fieldUpdate.routes'); // Provides the express routes for this api area.
+const healthRoutes = require('./health.routes'); // Provides the express routes for this api area.
+const incidentRoutes = require('./incident.routes'); // Provides the express routes for this api area.
+const photoRoutes = require('./photo.routes'); // Provides the express routes for this api area.
+const userRoutes = require('./user.routes'); // Provides the express routes for this api area.
 
 const router = express.Router();
 

@@ -1,14 +1,13 @@
 'use strict';
-
-const express = require('express');
-const helmet = require('helmet');
-const cors = require('cors');
-const path = require('node:path');
-const env = require('./config/env');
-const { apiRateLimiter } = require('./middlewares/rateLimiter');
-const errorHandler = require('./middlewares/errorHandler');
-const apiRoutes = require('./routes');
-const AppError = require('./utils/AppError');
+const path = require('node:path'); // Provides platform-aware filesystem path utilities.
+const express = require('express'); // Provides the http application and router framework.
+const helmet = require('helmet'); // Sets security-related http response headers.
+const cors = require('cors'); // Configures cross-origin request handling.
+const env = require('./config/env'); // Provides validated runtime environment configuration.
+const { apiRateLimiter } = require('./middlewares/rateLimiter'); // Provides configured request rate limiters.
+const errorHandler = require('./middlewares/errorHandler'); // Formats application errors as http responses.
+const apiRoutes = require('./routes'); // Provides the express routes for this api area.
+const AppError = require('./utils/AppError'); // Provides the shared http-aware application error type.
 
 const app = express();
 

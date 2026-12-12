@@ -1,8 +1,7 @@
 'use strict';
-
-const bcrypt = require('bcrypt');
-const { CATEGORIES, ROLES, SEVERITIES, STATUSES, UPDATE_TYPES } = require('../src/config/constants');
-const env = require('../src/config/env');
+const bcrypt = require('bcrypt'); // Hashes and verifies user passwords.
+const { CATEGORIES, ROLES, SEVERITIES, STATUSES, UPDATE_TYPES } = require('../src/config/constants'); // Provides shared domain constants and enumerations.
+const env = require('../src/config/env'); // Provides validated runtime environment configuration.
 
 const DEMO_PASSWORD = 'ForestShieldDemo!2026';
 

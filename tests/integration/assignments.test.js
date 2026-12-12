@@ -1,13 +1,26 @@
+/**
+ * @file tests/integration/assignments.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Exercises assignment API behavior, including authorization and persistence, against the test database.
+ * @signature Jest describe()/test() / Supertest request(app)
+ * @relationships
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ *   - `../../src/config/database`: Provides the shared knex database instance.
+ */
+
 'use strict';
 
+
+// 3. Internal Project Modules (Layer Relationships)
 const {
   request,
   app,
   fixtures,
   createIncident,
   transitionIncident,
-} = require('../helpers');
-const database = require('../../src/config/database');
+} = require('../helpers'); // Provides shared test helpers and fixtures.
+const database = require('../../src/config/database'); // Provides the shared knex database instance.
 
 describe('Personnel assignment API', () => {
   test('assigns active field personnel atomically and rejects a reporter assignee', async () => {

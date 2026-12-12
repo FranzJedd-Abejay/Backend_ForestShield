@@ -1,8 +1,7 @@
 'use strict';
-
-const fs = require('node:fs/promises');
-const path = require('node:path');
-const env = require('../config/env');
+const fs = require('node:fs/promises'); // Provides promise-based filesystem operations.
+const path = require('node:path'); // Provides platform-aware filesystem path utilities.
+const env = require('../config/env'); // Provides validated runtime environment configuration.
 
 const STORAGE_KEY_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(?:jpg|jpeg|png|webp)$/i;
 

@@ -1,6 +1,5 @@
 'use strict';
-
-const authService = require('../services/auth.service');
+const authService = require('../services/auth.service'); // Provides business operations for auth workflows.
 
 async function register(req, res) {
   const data = await authService.register(req.body);

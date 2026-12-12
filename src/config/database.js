@@ -1,8 +1,7 @@
 'use strict';
-
-const knex = require('knex');
-const env = require('./env');
-const knexConfig = require('../../knexfile');
+const knex = require('knex'); // Provides the sql query builder and connection manager.
+const env = require('./env'); // Provides validated runtime environment configuration.
+const knexConfig = require('../../knexfile'); // Provides environment-specific knex configuration.
 
 const databaseConfig = knexConfig[env.NODE_ENV];
 if (!databaseConfig) {

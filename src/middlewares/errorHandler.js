@@ -1,7 +1,6 @@
 'use strict';
-
-const env = require('../config/env');
-const AppError = require('../utils/AppError');
+const env = require('../config/env'); // Provides validated runtime environment configuration.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 function errorHandler(error, req, res, next) {
   if (res.headersSent) {

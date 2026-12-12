@@ -1,6 +1,5 @@
 'use strict';
-
-const userService = require('../services/user.service');
+const userService = require('../services/user.service'); // Provides business operations for user workflows.
 
 async function list(req, res) {
   const result = await userService.list(req.query);

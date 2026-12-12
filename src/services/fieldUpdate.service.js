@@ -1,11 +1,10 @@
 'use strict';
-
-const database = require('../config/database');
-const { ROLES } = require('../config/constants');
-const AppError = require('../utils/AppError');
-const incidentRepository = require('../repositories/incident.repository');
-const assignmentRepository = require('../repositories/assignment.repository');
-const fieldUpdateRepository = require('../repositories/fieldUpdate.repository');
+const database = require('../config/database'); // Provides the shared knex database instance.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
+const incidentRepository = require('../repositories/incident.repository'); // Provides knex persistence operations for incident data.
+const assignmentRepository = require('../repositories/assignment.repository'); // Provides knex persistence operations for assignment data.
+const fieldUpdateRepository = require('../repositories/fieldUpdate.repository'); // Provides knex persistence operations for fieldupdate data.
 
 const EDIT_WINDOW_MS = 30 * 60 * 1000;
 

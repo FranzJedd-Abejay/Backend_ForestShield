@@ -1,6 +1,5 @@
 'use strict';
-
-const database = require('../config/database');
+const database = require('../config/database'); // Provides the shared knex database instance.
 
 async function append(entry, executor = database) {
   const result = await executor('status_history').insert(entry);

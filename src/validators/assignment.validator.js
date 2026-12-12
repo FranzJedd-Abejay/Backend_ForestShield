@@ -1,6 +1,5 @@
 'use strict';
-
-const { body, param } = require('express-validator');
+const { body, param } = require('express-validator'); // Provides declarative request validation chains.
 
 const incidentId = param('id').isUUID('4').withMessage('Incident id must be a UUID.');
 const assignmentId = param('assignmentId').isUUID('4').withMessage('Assignment id must be a UUID.');

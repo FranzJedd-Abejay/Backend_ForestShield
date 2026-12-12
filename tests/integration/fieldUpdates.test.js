@@ -1,13 +1,26 @@
+/**
+ * @file tests/integration/fieldUpdates.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Exercises field-update API behavior, including persistence and authorization, against the test database.
+ * @signature Jest describe()/test() / Supertest request(app)
+ * @relationships
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ *   - `../../src/config/database`: Provides the shared knex database instance.
+ */
+
 'use strict';
 
+
+// 3. Internal Project Modules (Layer Relationships)
 const {
   request,
   app,
   fixtures,
   createIncident,
   transitionIncident,
-} = require('../helpers');
-const database = require('../../src/config/database');
+} = require('../helpers'); // Provides shared test helpers and fixtures.
+const database = require('../../src/config/database'); // Provides the shared knex database instance.
 
 describe('Field update API', () => {
   test('allows an assigned monitor to post an update and rejects an unassigned monitor', async () => {

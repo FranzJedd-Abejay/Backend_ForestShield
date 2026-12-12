@@ -1,8 +1,7 @@
 'use strict';
-
-const app = require('./app');
-const env = require('./config/env');
-const database = require('./config/database');
+const app = require('./app'); // Provides the configured express application.
+const env = require('./config/env'); // Provides validated runtime environment configuration.
+const database = require('./config/database'); // Provides the shared knex database instance.
 
 const server = app.listen(env.PORT, () => {
   console.log(`ForestShield API listening on port ${env.PORT}.`);

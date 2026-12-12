@@ -1,12 +1,11 @@
 'use strict';
-
-const express = require('express');
-const { ROLES } = require('../config/constants');
-const authenticateJWT = require('../middlewares/authenticateJWT');
-const authorizeRoles = require('../middlewares/authorizeRoles');
-const validateRequest = require('../middlewares/validateRequest');
-const incidentController = require('../controllers/incident.controller');
-const incidentValidator = require('../validators/incident.validator');
+const express = require('express'); // Provides the http application and router framework.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const authenticateJWT = require('../middlewares/authenticateJWT'); // Authenticates requests using jwt bearer tokens.
+const authorizeRoles = require('../middlewares/authorizeRoles'); // Enforces role-based authorization.
+const validateRequest = require('../middlewares/validateRequest'); // Handles request validation results.
+const incidentController = require('../controllers/incident.controller'); // Provides http handlers for incident requests.
+const incidentValidator = require('../validators/incident.validator'); // Provides request validation rules for incident endpoints.
 
 const router = express.Router();
 

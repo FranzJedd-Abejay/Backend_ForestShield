@@ -1,6 +1,5 @@
 'use strict';
-
-const rateLimit = require('express-rate-limit');
+const rateLimit = require('express-rate-limit'); // Limits repeated http requests.
 
 function createRateLimiter(limit) {
   return rateLimit({

@@ -1,12 +1,11 @@
 'use strict';
-
-const database = require('../config/database');
-const { ROLES, STATUSES } = require('../config/constants');
-const AppError = require('../utils/AppError');
-const incidentRepository = require('../repositories/incident.repository');
-const assignmentRepository = require('../repositories/assignment.repository');
-const userRepository = require('../repositories/user.repository');
-const statusHistoryRepository = require('../repositories/statusHistory.repository');
+const database = require('../config/database'); // Provides the shared knex database instance.
+const { ROLES, STATUSES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
+const incidentRepository = require('../repositories/incident.repository'); // Provides knex persistence operations for incident data.
+const assignmentRepository = require('../repositories/assignment.repository'); // Provides knex persistence operations for assignment data.
+const userRepository = require('../repositories/user.repository'); // Provides knex persistence operations for user data.
+const statusHistoryRepository = require('../repositories/statusHistory.repository'); // Provides knex persistence operations for statushistory data.
 
 const ASSIGNABLE_STATUSES = new Set([
   STATUSES.UNDER_REVIEW,

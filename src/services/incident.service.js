@@ -1,11 +1,10 @@
 'use strict';
-
-const database = require('../config/database');
-const { ROLES, STATUSES } = require('../config/constants');
-const incidentRepository = require('../repositories/incident.repository');
-const statusHistoryRepository = require('../repositories/statusHistory.repository');
-const generateReferenceNo = require('../utils/referenceNo');
-const AppError = require('../utils/AppError');
+const database = require('../config/database'); // Provides the shared knex database instance.
+const { ROLES, STATUSES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const incidentRepository = require('../repositories/incident.repository'); // Provides knex persistence operations for incident data.
+const statusHistoryRepository = require('../repositories/statusHistory.repository'); // Provides knex persistence operations for statushistory data.
+const generateReferenceNo = require('../utils/referenceNo'); // Generates domain reference numbers.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 const PAGE_DEFAULT = 1;
 const LIMIT_DEFAULT = 20;

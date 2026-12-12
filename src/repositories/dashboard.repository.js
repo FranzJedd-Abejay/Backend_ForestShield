@@ -1,6 +1,5 @@
 'use strict';
-
-const database = require('../config/database');
+const database = require('../config/database'); // Provides the shared knex database instance.
 
 function toCounts(rows) {
   return rows.map((row) => ({ ...row, count: Number(row.count) }));

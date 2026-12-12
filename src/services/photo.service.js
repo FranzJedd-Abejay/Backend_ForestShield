@@ -1,15 +1,14 @@
 'use strict';
-
-const { randomUUID } = require('node:crypto');
-const path = require('node:path');
-const sharp = require('sharp');
-const database = require('../config/database');
-const { ROLES, STATUSES } = require('../config/constants');
-const AppError = require('../utils/AppError');
-const incidentRepository = require('../repositories/incident.repository');
-const assignmentRepository = require('../repositories/assignment.repository');
-const photoRepository = require('../repositories/photo.repository');
-const storageService = require('./storage.service');
+const { randomUUID } = require('node:crypto'); // Provides cryptographic and secure random-value utilities.
+const path = require('node:path'); // Provides platform-aware filesystem path utilities.
+const sharp = require('sharp'); // Processes and validates uploaded images.
+const database = require('../config/database'); // Provides the shared knex database instance.
+const { ROLES, STATUSES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
+const incidentRepository = require('../repositories/incident.repository'); // Provides knex persistence operations for incident data.
+const assignmentRepository = require('../repositories/assignment.repository'); // Provides knex persistence operations for assignment data.
+const photoRepository = require('../repositories/photo.repository'); // Provides knex persistence operations for photo data.
+const storageService = require('./storage.service'); // Provides business operations for storage workflows.
 
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
 const MAX_PHOTOS_PER_INCIDENT = 5;

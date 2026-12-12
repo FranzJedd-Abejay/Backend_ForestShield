@@ -1,14 +1,13 @@
 'use strict';
-
-const { createHash, randomUUID } = require('node:crypto');
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const database = require('../config/database');
-const env = require('../config/env');
-const { ROLES } = require('../config/constants');
-const refreshTokenRepository = require('../repositories/refreshToken.repository');
-const userRepository = require('../repositories/user.repository');
-const AppError = require('../utils/AppError');
+const { createHash, randomUUID } = require('node:crypto'); // Provides cryptographic and secure random-value utilities.
+const bcrypt = require('bcrypt'); // Hashes and verifies user passwords.
+const jwt = require('jsonwebtoken'); // Signs and verifies jwt access tokens.
+const database = require('../config/database'); // Provides the shared knex database instance.
+const env = require('../config/env'); // Provides validated runtime environment configuration.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const refreshTokenRepository = require('../repositories/refreshToken.repository'); // Provides knex persistence operations for refreshtoken data.
+const userRepository = require('../repositories/user.repository'); // Provides knex persistence operations for user data.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 const PASSWORD_HASH_COST = 12;
 const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;

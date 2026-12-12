@@ -1,13 +1,12 @@
 'use strict';
-
-const express = require('express');
-const authenticateJWT = require('../middlewares/authenticateJWT');
-const authorizeRoles = require('../middlewares/authorizeRoles');
-const validateRequest = require('../middlewares/validateRequest');
-const uploadPhotos = require('../middlewares/uploadPhotos');
-const { ROLES } = require('../config/constants');
-const photoController = require('../controllers/photo.controller');
-const photoValidator = require('../validators/photo.validator');
+const express = require('express'); // Provides the http application and router framework.
+const authenticateJWT = require('../middlewares/authenticateJWT'); // Authenticates requests using jwt bearer tokens.
+const authorizeRoles = require('../middlewares/authorizeRoles'); // Enforces role-based authorization.
+const validateRequest = require('../middlewares/validateRequest'); // Handles request validation results.
+const uploadPhotos = require('../middlewares/uploadPhotos'); // Configures multipart photo upload handling.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const photoController = require('../controllers/photo.controller'); // Provides http handlers for photo requests.
+const photoValidator = require('../validators/photo.validator'); // Provides request validation rules for photo endpoints.
 
 const router = express.Router();
 

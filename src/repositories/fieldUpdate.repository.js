@@ -1,7 +1,6 @@
 'use strict';
-
-const { randomUUID } = require('node:crypto');
-const database = require('../config/database');
+const { randomUUID } = require('node:crypto'); // Provides cryptographic and secure random-value utilities.
+const database = require('../config/database'); // Provides the shared knex database instance.
 
 async function createUpdate(fields, executor = database) {
   const id = randomUUID();

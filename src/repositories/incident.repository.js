@@ -1,8 +1,7 @@
 'use strict';
-
-const { randomUUID } = require('node:crypto');
-const database = require('../config/database');
-const { ROLES } = require('../config/constants');
+const { randomUUID } = require('node:crypto'); // Provides cryptographic and secure random-value utilities.
+const database = require('../config/database'); // Provides the shared knex database instance.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
 
 function toBoolean(value) {
   return value === true || value === 1 || value === '1';

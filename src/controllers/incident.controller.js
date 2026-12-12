@@ -1,7 +1,6 @@
 'use strict';
-
-const incidentService = require('../services/incident.service');
-const { ROLES } = require('../config/constants');
+const incidentService = require('../services/incident.service'); // Provides business operations for incident workflows.
+const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
 
 async function list(req, res) {
   const result = await incidentService.list(req.query, req.user);

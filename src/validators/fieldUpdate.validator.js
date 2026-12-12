@@ -1,7 +1,6 @@
 'use strict';
-
-const { body, param } = require('express-validator');
-const { UPDATE_TYPES } = require('../config/constants');
+const { body, param } = require('express-validator'); // Provides declarative request validation chains.
+const { UPDATE_TYPES } = require('../config/constants'); // Provides shared domain constants and enumerations.
 
 const incidentId = param('id').isUUID('4').withMessage('Incident id must be a UUID.');
 const updateId = param('updateId').isUUID('4').withMessage('Update id must be a UUID.');

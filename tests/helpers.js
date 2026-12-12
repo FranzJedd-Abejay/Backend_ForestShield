@@ -1,9 +1,26 @@
+/**
+ * @file tests/helpers.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Provides shared Supertest application access and reusable test fixtures.
+ * @signature Supertest request(app) / shared test fixtures
+ * @relationships
+ *   - `jsonwebtoken`: Signs and verifies jwt access tokens.
+ *   - `supertest`: Issues http requests to the application in tests.
+ *   - `../src/app`: Provides the configured express application.
+ *   - `../src/config/env`: Provides validated runtime environment configuration.
+ */
+
 'use strict';
 
-const jwt = require('jsonwebtoken');
-const request = require('supertest');
-const app = require('../src/app');
-const env = require('../src/config/env');
+
+// 2. Third-Party Packages (Express / Knex / Security)
+const jwt = require('jsonwebtoken'); // Signs and verifies jwt access tokens.
+const request = require('supertest'); // Issues http requests to the application in tests.
+
+// 3. Internal Project Modules (Layer Relationships)
+const app = require('../src/app'); // Provides the configured express application.
+const env = require('../src/config/env'); // Provides validated runtime environment configuration.
 
 function fixtures() {
   return global.testFixtures;

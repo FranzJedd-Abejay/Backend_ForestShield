@@ -1,7 +1,6 @@
 'use strict';
-
-const { validationResult } = require('express-validator');
-const AppError = require('../utils/AppError');
+const { validationResult } = require('express-validator'); // Provides declarative request validation chains.
+const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
 
 function validateRequest(req, res, next) {
   const result = validationResult(req);

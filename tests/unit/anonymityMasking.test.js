@@ -1,12 +1,24 @@
+/**
+ * @file tests/unit/anonymityMasking.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Verifies that protected identity details are masked in user-facing incident data.
+ * @signature Jest describe()/test()/expect()
+ * @relationships
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ */
+
 'use strict';
 
+
+// 3. Internal Project Modules (Layer Relationships)
 const {
   request,
   app,
   fixtures,
   createIncident,
   transitionIncident,
-} = require('../helpers');
+} = require('../helpers'); // Provides shared test helpers and fixtures.
 
 describe('Anonymous incident identity masking', () => {
   test('masks reporter identity when assigned FIELD_PERSONNEL views an anonymous report', async () => {

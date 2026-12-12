@@ -1,18 +1,40 @@
+/**
+ * @file tests/setup.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Configures the Jest test database and upload directory, then provisions and cleans test fixtures.
+ * @signature Jest setup hooks / Knex fixture lifecycle
+ * @relationships
+ *   - `node:fs/promises`: Provides promise-based filesystem operations.
+ *   - `node:os`: Provides operating-system and temporary-directory information.
+ *   - `node:path`: Provides platform-aware filesystem path utilities.
+ *   - `bcrypt`: Hashes and verifies user passwords.
+ *   - `jsonwebtoken`: Signs and verifies jwt access tokens.
+ *   - `../src/config/env`: Provides validated runtime environment configuration.
+ *   - `../src/config/database`: Provides the shared knex database instance.
+ *   - `../src/config/constants`: Provides shared domain constants and enumerations.
+ */
+
 'use strict';
 
-const fs = require('node:fs/promises');
-const os = require('node:os');
-const path = require('node:path');
+
+// 1. Node.js Built-in Modules
+const fs = require('node:fs/promises'); // Provides promise-based filesystem operations.
+const os = require('node:os'); // Provides operating-system and temporary-directory information.
+const path = require('node:path'); // Provides platform-aware filesystem path utilities.
 
 process.env.NODE_ENV = 'test';
 const testUploadDir = path.join(os.tmpdir(), `forestshield-jest-uploads-${process.pid}`);
 process.env.UPLOAD_DIR = testUploadDir;
 
-const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
-const env = require('../src/config/env');
-const database = require('../src/config/database');
-const { ROLES } = require('../src/config/constants');
+// 2. Third-Party Packages (Express / Knex / Security)
+const bcrypt = require('bcrypt'); // Hashes and verifies user passwords.
+const jwt = require('jsonwebtoken'); // Signs and verifies jwt access tokens.
+
+// 3. Internal Project Modules (Layer Relationships)
+const env = require('../src/config/env'); // Provides validated runtime environment configuration.
+const database = require('../src/config/database'); // Provides the shared knex database instance.
+const { ROLES } = require('../src/config/constants'); // Provides shared domain constants and enumerations.
 
 const TEST_PASSWORD = 'ForestShieldTest1!';
 const FIXTURE_USERS = [

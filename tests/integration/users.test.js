@@ -1,6 +1,18 @@
+/**
+ * @file tests/integration/users.test.js
+ * @framework Jest + Supertest
+ * @layer Test
+ * @description Exercises user-management endpoints and their authorization and validation behavior through the API.
+ * @signature Jest describe()/test() / Supertest request(app)
+ * @relationships
+ *   - `../helpers`: Provides shared test helpers and fixtures.
+ */
+
 'use strict';
 
-const { request, app, fixtures } = require('../helpers');
+
+// 3. Internal Project Modules (Layer Relationships)
+const { request, app, fixtures } = require('../helpers'); // Provides shared test helpers and fixtures.
 
 describe('User management API', () => {
   test('rejects FIELD_PERSONNEL access to the user directory', async () => {
