@@ -1,7 +1,22 @@
 'use strict';
+
+/**
+ * @file src/services/user.service.js
+ * @framework Express.js + Knex.js
+ * @layer Service
+ * @description Applies user-management rules and resolves role codes to normalized IDs.
+ * @signature async user operations / database.transaction(...)
+ * @relationships
+ *   - `bcrypt`: Provides password hashing.
+ *   - `../repositories/lookup.repository`: Resolves normalized role IDs.
+ *   - `../repositories/user.repository`: Persists normalized user records.
+ *   - `../repositories/refreshToken.repository`: Revokes refresh tokens.
+ */
+
 const bcrypt = require('bcrypt'); // Hashes and verifies user passwords.
 const database = require('../config/database'); // Provides the shared knex database instance.
 const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const lookupRepository = require('../repositories/lookup.repository'); // Resolves normalized role IDs.
 const refreshTokenRepository = require('../repositories/refreshToken.repository'); // Provides knex persistence operations for refreshtoken data.
 const userRepository = require('../repositories/user.repository'); // Provides knex persistence operations for user data.
 const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
@@ -47,6 +62,14 @@ function emailConflict() {
   return new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
 }
 
+async function resolveRoleId(code, executor) {
+  const role = await lookupRepository.findRoleByCode(code, executor);
+  if (!role) {
+    throw new AppError(500, 'LOOKUP_NOT_FOUND', `The ${code} role is unavailable.`);
+  }
+  return role.id;
+}
+
 async function list(filters = {}) {
   const page = normalizePage(filters.page, PAGE_DEFAULT);
   const limit = normalizePage(filters.limit, LIMIT_DEFAULT, LIMIT_MAX);
@@ -80,12 +103,13 @@ async function create(input) {
         throw emailConflict();
       }
 
+      const roleId = await resolveRoleId(input.role, trx);
       return userRepository.createUser({
         full_name: input.full_name.trim(),
         email,
         password_hash: passwordHash,
         phone: input.phone ? input.phone.trim() : null,
-        role: input.role,
+        role_id: roleId,
       }, trx);
     });
   } catch (error) {
@@ -129,7 +153,7 @@ async function update(id, input) {
       }
     }
     if (isPresent(input, 'phone')) fields.phone = input.phone ? input.phone.trim() : null;
-    if (isPresent(input, 'role')) fields.role = input.role;
+    if (isPresent(input, 'role')) fields.role_id = await resolveRoleId(input.role, trx);
     if (isPresent(input, 'is_active')) fields.is_active = input.is_active;
     if (isPresent(input, 'password')) {
       validatePassword(input.password);

@@ -1,10 +1,26 @@
 'use strict';
+
+/**
+ * @file src/services/auth.service.js
+ * @framework Express.js + Knex.js
+ * @layer Service
+ * @description Applies authentication workflows and coordinates transactional account/token persistence.
+ * @signature async authentication operations / database.transaction(...)
+ * @relationships
+ *   - `node:crypto`: Provides hashing and UUID utilities.
+ *   - `bcrypt / jsonwebtoken`: Provide password and token operations.
+ *   - `../repositories/lookup.repository`: Resolves normalized role IDs.
+ *   - `../repositories/user.repository`: Persists normalized user records.
+ *   - `../repositories/refreshToken.repository`: Persists refresh tokens.
+ */
+
 const { createHash, randomUUID } = require('node:crypto'); // Provides cryptographic and secure random-value utilities.
 const bcrypt = require('bcrypt'); // Hashes and verifies user passwords.
 const jwt = require('jsonwebtoken'); // Signs and verifies jwt access tokens.
 const database = require('../config/database'); // Provides the shared knex database instance.
 const env = require('../config/env'); // Provides validated runtime environment configuration.
 const { ROLES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const lookupRepository = require('../repositories/lookup.repository'); // Resolves normalized lookup records.
 const refreshTokenRepository = require('../repositories/refreshToken.repository'); // Provides knex persistence operations for refreshtoken data.
 const userRepository = require('../repositories/user.repository'); // Provides knex persistence operations for user data.
 const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
@@ -90,12 +106,16 @@ async function register(input) {
         throw new AppError(409, 'EMAIL_TAKEN', 'An account with this email already exists.');
       }
 
+      const role = await lookupRepository.findRoleByCode(ROLES.REPORTER, trx);
+      if (!role) {
+        throw new AppError(500, 'LOOKUP_NOT_FOUND', 'The reporter role is unavailable.');
+      }
       const user = await userRepository.createUser({
         full_name: input.full_name.trim(),
         email,
         password_hash: passwordHash,
         phone: input.phone ? input.phone.trim() : null,
-        role: ROLES.REPORTER,
+        role_id: role.id,
       }, trx);
       return issueTokenPair(user, trx);
     });

@@ -7,6 +7,7 @@
  * @relationships
  *   - `../helpers`: Provides shared test helpers and fixtures.
  *   - `../../src/config/database`: Provides the shared knex database instance.
+ *   - `../../src/repositories/incident.repository`: Provides normalized incident reads.
  *   - `../../src/repositories/statusHistory.repository`: Provides knex persistence operations for statushistory data.
  */
 
@@ -22,6 +23,7 @@ const {
   transitionIncident,
 } = require('../helpers'); // Provides shared test helpers and fixtures.
 const database = require('../../src/config/database'); // Provides the shared knex database instance.
+const incidentRepository = require('../../src/repositories/incident.repository'); // Provides normalized incident reads.
 const statusHistoryRepository = require('../../src/repositories/statusHistory.repository'); // Provides knex persistence operations for statushistory data.
 
 describe('Incident state machine transactions', () => {
@@ -32,7 +34,7 @@ describe('Incident state machine transactions', () => {
 
     expect(response.status).toBe(200);
     expect(response.body.data.incident.status).toBe('UNDER_REVIEW');
-    const history = await database('status_history').where({ incident_id: incidentId });
+    const history = await statusHistoryRepository.listByIncidentId(incidentId);
     expect(history).toHaveLength(2);
     expect(history[1].from_status).toBe('SUBMITTED');
     expect(history[1].to_status).toBe('UNDER_REVIEW');
@@ -77,8 +79,8 @@ describe('Incident state machine transactions', () => {
         'UNDER_REVIEW',
       );
       expect(response.status).toBe(500);
-      const incident = await database('incidents').where({ id: incidentId }).first();
-      const history = await database('status_history').where({ incident_id: incidentId });
+      const incident = await incidentRepository.findById(incidentId);
+      const history = await statusHistoryRepository.listByIncidentId(incidentId);
       expect(incident.status).toBe('SUBMITTED');
       expect(history).toHaveLength(1);
       expect(history[0].to_status).toBe('SUBMITTED');

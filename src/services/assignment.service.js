@@ -1,7 +1,23 @@
 'use strict';
+
+/**
+ * @file src/services/assignment.service.js
+ * @framework Express.js + Knex.js
+ * @layer Service
+ * @description Applies assignment rules and coordinates incident status changes transactionally.
+ * @signature async assignment operations / database.transaction(...)
+ * @relationships
+ *   - `../repositories/lookup.repository`: Resolves normalized status IDs.
+ *   - `../repositories/incident.repository`: Reads and updates incidents.
+ *   - `../repositories/assignment.repository`: Persists assignments.
+ *   - `../repositories/user.repository`: Validates assignees.
+ *   - `../repositories/statusHistory.repository`: Persists status history.
+ */
+
 const database = require('../config/database'); // Provides the shared knex database instance.
 const { ROLES, STATUSES } = require('../config/constants'); // Provides shared domain constants and enumerations.
 const AppError = require('../utils/AppError'); // Provides the shared http-aware application error type.
+const lookupRepository = require('../repositories/lookup.repository'); // Resolves normalized lookup records.
 const incidentRepository = require('../repositories/incident.repository'); // Provides knex persistence operations for incident data.
 const assignmentRepository = require('../repositories/assignment.repository'); // Provides knex persistence operations for assignment data.
 const userRepository = require('../repositories/user.repository'); // Provides knex persistence operations for user data.
@@ -43,6 +59,14 @@ async function createAssignment(incidentId, fields, user) {
       'UPDATE assignments SET is_active = 0, completed_at = NOW() WHERE incident_id = ? AND is_active = 1',
       [incidentId],
     );
+    const assignedStatus = await lookupRepository.findStatusByCode(STATUSES.ASSIGNED, trx);
+    if (!assignedStatus) {
+      throw new AppError(500, 'LOOKUP_NOT_FOUND', 'The assigned status is unavailable.');
+    }
+    const fromStatus = await lookupRepository.findStatusByCode(incident.status, trx);
+    if (!fromStatus) {
+      throw new AppError(500, 'LOOKUP_NOT_FOUND', `The ${incident.status} status is unavailable.`);
+    }
     const assignment = await assignmentRepository.createAssignment({
       incident_id: incidentId,
       field_personnel_id: assignee.id,
@@ -53,13 +77,13 @@ async function createAssignment(incidentId, fields, user) {
     }, trx);
     const updatedIncident = await incidentRepository.updateIncident(
       incidentId,
-      { status: STATUSES.ASSIGNED },
+      { status_id: assignedStatus.id },
       trx,
     );
     await statusHistoryRepository.append({
       incident_id: incidentId,
-      from_status: incident.status,
-      to_status: STATUSES.ASSIGNED,
+      from_status_id: fromStatus.id,
+      to_status_id: assignedStatus.id,
       changed_by: user.id,
       reason: fields.reason || 'Assignment created or reassigned.',
     }, trx);

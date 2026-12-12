@@ -1,6 +1,22 @@
 'use strict';
+
+/**
+ * @file src/services/incident.service.js
+ * @framework Express.js + Knex.js
+ * @layer Service
+ * @description Applies incident authorization, state transitions, masking, and normalized lookup resolution.
+ * @signature async incident operations / database.transaction(...)
+ * @relationships
+ *   - `../repositories/lookup.repository`: Resolves normalized lookup IDs.
+ *   - `../repositories/location.repository`: Resolves normalized location records.
+ *   - `../repositories/incident.repository`: Persists incident records.
+ *   - `../repositories/statusHistory.repository`: Persists normalized status history.
+ */
+
 const database = require('../config/database'); // Provides the shared knex database instance.
 const { ROLES, STATUSES } = require('../config/constants'); // Provides shared domain constants and enumerations.
+const lookupRepository = require('../repositories/lookup.repository'); // Resolves normalized lookup records.
+const locationRepository = require('../repositories/location.repository'); // Resolves normalized location records.
 const incidentRepository = require('../repositories/incident.repository'); // Provides knex persistence operations for incident data.
 const statusHistoryRepository = require('../repositories/statusHistory.repository'); // Provides knex persistence operations for statushistory data.
 const generateReferenceNo = require('../utils/referenceNo'); // Generates domain reference numbers.
@@ -42,11 +58,26 @@ function incidentNotFound() {
   return new AppError(404, 'INCIDENT_NOT_FOUND', 'Incident was not found.');
 }
 
-function maskAnonymousReporter(incident, user) {
-  if (incident.is_anonymous && user.role !== ROLES.ADMIN) {
-    return { ...incident, reporter_id: null, reporter: null };
+async function resolveLookupId(finder, code, label, executor) {
+  const lookup = await finder(code, executor);
+  if (!lookup) {
+    throw new AppError(500, 'LOOKUP_NOT_FOUND', `The ${label} "${code}" is unavailable.`);
   }
-  return incident;
+  return lookup.id;
+}
+
+function toApiIncident(incident, user) {
+  const {
+    category_id,
+    severity_id,
+    status_id,
+    location_id,
+    ...publicIncident
+  } = incident;
+  if (publicIncident.is_anonymous && user.role !== ROLES.ADMIN) {
+    return { ...publicIncident, reporter_id: null, reporter: null };
+  }
+  return publicIncident;
 }
 
 async function assertCanAccess(incident, user, executor) {
@@ -85,7 +116,7 @@ async function list(filters, user) {
     limit
   );
   return {
-    incidents: result.incidents.map((incident) => maskAnonymousReporter(incident, user)),
+    incidents: result.incidents.map((incident) => toApiIncident(incident, user)),
     meta: { page, limit, total: result.total },
   };
 }
@@ -96,28 +127,45 @@ async function getById(id, user) {
     throw incidentNotFound();
   }
   await assertCanAccess(incident, user);
-  return maskAnonymousReporter(incident, user);
+  return toApiIncident(incident, user);
 }
 
 async function create(input, user) {
   const incident = await database.transaction(async (trx) => {
+    const submittedStatus = await lookupRepository.findStatusByCode(STATUSES.SUBMITTED, trx);
+    if (!submittedStatus) {
+      throw new AppError(500, 'LOOKUP_NOT_FOUND', 'The submitted status is unavailable.');
+    }
     for (let attempt = 0; attempt < 5; attempt += 1) {
       const referenceNo = generateReferenceNo();
       let incident;
       try {
+        const category = await lookupRepository.findCategoryByCode(input.category, trx);
+        if (!category) {
+          throw new AppError(500, 'LOOKUP_NOT_FOUND', 'The selected category is unavailable.');
+        }
+        const severity = input.severity
+          ? await lookupRepository.findSeverityByCode(input.severity, trx)
+          : null;
+        if (input.severity && !severity) {
+          throw new AppError(500, 'LOOKUP_NOT_FOUND', 'The selected severity is unavailable.');
+        }
+        const location = await locationRepository.findOrCreate({
+          location_description: input.location_description || null,
+          barangay: input.barangay || null,
+          municipality: input.municipality || null,
+        }, trx);
         incident = await incidentRepository.createIncident({
           reference_no: referenceNo,
           reporter_id: user.id,
           title: input.title.trim(),
           description: input.description.trim(),
-          category: input.category,
-          severity: input.severity || null,
-          status: STATUSES.SUBMITTED,
+          category_id: category.id,
+          severity_id: severity?.id || null,
+          status_id: submittedStatus.id,
           latitude: input.latitude ?? null,
           longitude: input.longitude ?? null,
-          location_description: input.location_description || null,
-          barangay: input.barangay || null,
-          municipality: input.municipality || null,
+          location_id: location.id,
           is_anonymous: input.is_anonymous === true,
           occurred_at: input.occurred_at || null,
         }, trx);
@@ -130,8 +178,8 @@ async function create(input, user) {
 
       await statusHistoryRepository.append({
         incident_id: incident.id,
-        from_status: null,
-        to_status: STATUSES.SUBMITTED,
+        from_status_id: null,
+        to_status_id: submittedStatus.id,
         changed_by: user.id,
         reason: null,
       }, trx);
@@ -140,7 +188,7 @@ async function create(input, user) {
 
     throw new AppError(503, 'REFERENCE_GENERATION_FAILED', 'Could not generate an incident reference number.');
   });
-  return maskAnonymousReporter(incident, user);
+  return toApiIncident(incident, user);
 }
 
 async function update(id, input, user) {
@@ -202,9 +250,43 @@ async function update(id, input, user) {
       throw incidentNotFound();
     }
 
+    if (Object.prototype.hasOwnProperty.call(fields, 'category')) {
+      fields.category_id = await resolveLookupId(
+        lookupRepository.findCategoryByCode,
+        fields.category,
+        'category',
+        trx,
+      );
+      delete fields.category;
+    }
+    if (Object.prototype.hasOwnProperty.call(fields, 'severity')) {
+      fields.severity_id = fields.severity === null
+        ? null
+        : await resolveLookupId(lookupRepository.findSeverityByCode, fields.severity, 'severity', trx);
+      delete fields.severity;
+    }
+    const locationKeys = ['location_description', 'barangay', 'municipality'];
+    if (locationKeys.some((key) => Object.prototype.hasOwnProperty.call(fields, key))) {
+      const location = await locationRepository.findOrCreate({
+        location_description: Object.prototype.hasOwnProperty.call(fields, 'location_description')
+          ? fields.location_description
+          : incident.location_description,
+        barangay: Object.prototype.hasOwnProperty.call(fields, 'barangay')
+          ? fields.barangay
+          : incident.barangay,
+        municipality: Object.prototype.hasOwnProperty.call(fields, 'municipality')
+          ? fields.municipality
+          : incident.municipality,
+      }, trx);
+      fields.location_id = location.id;
+      for (const key of locationKeys) {
+        delete fields[key];
+      }
+    }
+
     return incidentRepository.updateIncident(id, fields, trx);
   });
-  return maskAnonymousReporter(updatedIncident, user);
+  return toApiIncident(updatedIncident, user);
 }
 
 async function remove(id, user) {
@@ -225,7 +307,7 @@ async function remove(id, user) {
 
     return incidentRepository.softDeleteIncident(id, new Date(), trx);
   });
-  return maskAnonymousReporter(deletedIncident, user);
+  return toApiIncident(deletedIncident, user);
 }
 
 async function changeStatus(id, input, user) {
@@ -250,7 +332,19 @@ async function changeStatus(id, input, user) {
       throw new AppError(403, 'FORBIDDEN', 'An active assignment is required for this status transition.');
     }
 
-    const fields = { status: input.status };
+    const fromStatusId = await resolveLookupId(
+      lookupRepository.findStatusByCode,
+      incident.status,
+      'status',
+      trx,
+    );
+    const toStatusId = await resolveLookupId(
+      lookupRepository.findStatusByCode,
+      input.status,
+      'status',
+      trx,
+    );
+    const fields = { status_id: toStatusId };
     if (input.status === STATUSES.REJECTED) {
       if (typeof input.rejection_reason !== 'string' || input.rejection_reason.trim() === '') {
         throw new AppError(400, 'VALIDATION_ERROR', 'A rejection reason is required.');
@@ -282,14 +376,14 @@ async function changeStatus(id, input, user) {
     const updatedIncident = await incidentRepository.updateIncident(id, fields, trx);
     await statusHistoryRepository.append({
       incident_id: id,
-      from_status: incident.status,
-      to_status: input.status,
+      from_status_id: fromStatusId,
+      to_status_id: toStatusId,
       changed_by: user.id,
       reason: input.reason?.trim() || input.rejection_reason?.trim() || null,
     }, trx);
     return updatedIncident;
   });
-  return maskAnonymousReporter(updatedIncident, user);
+  return toApiIncident(updatedIncident, user);
 }
 
 async function history(id, user) {

@@ -6,7 +6,7 @@
  * @signature Jest describe()/test() / Supertest request(app)
  * @relationships
  *   - `../helpers`: Provides shared test helpers and fixtures.
- *   - `../../src/config/database`: Provides the shared knex database instance.
+ *   - `../../src/repositories/statusHistory.repository`: Provides normalized status-history reads.
  */
 
 'use strict';
@@ -19,7 +19,7 @@ const {
   fixtures,
   createIncident,
 } = require('../helpers'); // Provides shared test helpers and fixtures.
-const database = require('../../src/config/database'); // Provides the shared knex database instance.
+const statusHistoryRepository = require('../../src/repositories/statusHistory.repository'); // Provides normalized status-history reads.
 
 describe('Incident API and RBAC', () => {
   test('submits a report with SUBMITTED status, reference number, and initial history', async () => {
@@ -28,8 +28,7 @@ describe('Incident API and RBAC', () => {
     expect(response.status).toBe(201);
     expect(response.body.data.incident.status).toBe('SUBMITTED');
     expect(response.body.data.incident.reference_no).toMatch(/^FS-\d{4}-\d{6}$/);
-    const history = await database('status_history')
-      .where({ incident_id: response.body.data.incident.id });
+    const history = await statusHistoryRepository.listByIncidentId(response.body.data.incident.id);
     expect(history).toHaveLength(1);
     expect(history[0].from_status).toBeNull();
     expect(history[0].to_status).toBe('SUBMITTED');

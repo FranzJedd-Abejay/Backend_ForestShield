@@ -7,6 +7,7 @@
  * @relationships
  *   - `../helpers`: Provides shared test helpers and fixtures.
  *   - `../../src/config/database`: Provides the shared knex database instance.
+ *   - `../../src/repositories/statusHistory.repository`: Provides normalized status-history reads.
  */
 
 'use strict';
@@ -21,6 +22,7 @@ const {
   transitionIncident,
 } = require('../helpers'); // Provides shared test helpers and fixtures.
 const database = require('../../src/config/database'); // Provides the shared knex database instance.
+const statusHistoryRepository = require('../../src/repositories/statusHistory.repository'); // Provides normalized status-history reads.
 
 describe('Personnel assignment API', () => {
   test('assigns active field personnel atomically and rejects a reporter assignee', async () => {
@@ -49,7 +51,7 @@ describe('Personnel assignment API', () => {
 
     const activeAssignments = await database('assignments')
       .where({ incident_id: incidentId, is_active: true });
-    const history = await database('status_history').where({ incident_id: incidentId });
+    const history = await statusHistoryRepository.listByIncidentId(incidentId);
     expect(activeAssignments).toHaveLength(1);
     expect(history.at(-1).to_status).toBe('ASSIGNED');
   });

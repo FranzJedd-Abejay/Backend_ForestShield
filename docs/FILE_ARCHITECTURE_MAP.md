@@ -35,6 +35,25 @@ HTTP responses return from controllers through Express to the client.
 
 The route layer composes middleware, validation, and controller handlers. Services apply business rules and coordinate repository operations (and transactions where used); repositories own Knex query construction. Migrations and seeds are run by Knex independently of the HTTP request path.
 
+## Normalized 12-table ERD
+
+```text
+roles (1) ----------------< users
+categories (1) ----------< incidents >---------- (1) locations
+severities (1) ----------< incidents
+incident_statuses (1) ---< incidents
+incident_statuses (1) ---< status_history
+users (1) ----------------< status_history
+users (1) ----------------< refresh_tokens
+users (1) ----------------< assignments
+incidents (1) ------------< incident_photos
+incidents (1) ------------< assignments
+incidents (1) ------------< field_updates (through assignments)
+incidents (1) ------------< status_history
+```
+
+`users.role_id`, `incidents.category_id`, `incidents.severity_id`, `incidents.status_id`, and `incidents.location_id` are strict `RESTRICT` foreign keys. `status_history.from_status_id` is nullable; `status_history.to_status_id` is required. The API repositories join these tables and expose legacy human-readable codes and location fields without exposing lookup IDs.
+
 ## Complete file inventory
 
 | Path | Framework | Layer | Signature syntax | Responsibility | Direct dependencies and relationships |
@@ -47,6 +66,8 @@ The route layer composes middleware, validation, and controller handlers. Servic
 | `migrations/202610210005_create_field_updates.js` | Knex.js | Migration | `exports.up(knex) / knex.schema.createTable(...)` | Creates and removes the field updates table and its database constraints. | None |
 | `migrations/202610210006_create_status_history.js` | Knex.js | Migration | `exports.up(knex) / knex.schema.createTable(...)` | Creates and removes the status history table and its database constraints. | None |
 | `migrations/202610210007_create_refresh_tokens.js` | Knex.js | Migration | `exports.up(knex) / knex.schema.createTable(...)` | Creates and removes the refresh tokens table and its database constraints. | None |
+| `migrations/202612120001_create_lookup_tables_and_locations.js` | Knex.js | Migration | `exports.up(knex) / exports.down(knex)` | Creates the five normalized lookup/location tables and reverses them. | `roles`, `categories`, `severities`, `incident_statuses`, `locations` |
+| `migrations/202612120002_normalize_users_incidents_and_history.js` | Knex.js | Migration | `exports.up(knex) / exports.down(knex)` | Migrates existing values to foreign keys, removes denormalized columns, and restores them on rollback. | `users`, `incidents`, `status_history`, and all five normalized tables |
 | `seeds/01_initial_seed.js` | Knex.js | Seed | `exports.seed(knex) / db(table).insert(...)` | Populates the configured database with baseline ForestShield users and domain records. | `bcrypt` - Hashes and verifies user passwords.<br>`../src/config/constants` - Provides shared domain constants and enumerations.<br>`../src/config/env` - Provides validated runtime environment configuration. |
 | `src/app.js` | Express.js | App | `express() / app.use(...)` | Configures the Express application, security headers, CORS, API routing, static uploads, and centralized error handling. | `node:path` - Provides platform-aware filesystem path utilities.<br>`express` - Provides the http application and router framework.<br>`helmet` - Sets security-related http response headers.<br>`cors` - Configures cross-origin request handling.<br>`./config/env` - Provides validated runtime environment configuration.<br>`./middlewares/rateLimiter` - Provides configured request rate limiters.<br>`./middlewares/errorHandler` - Formats application errors as http responses.<br>`./routes` - Provides the express routes for this api area.<br>`./utils/AppError` - Provides the shared http-aware application error type. |
 | `src/config/constants.js` | Bridge (Express + Knex) | Config | `module.exports / shared domain constants and enumerations` | Defines shared roles, statuses, categories, severities, and other domain constants. | None |
@@ -70,6 +91,8 @@ The route layer composes middleware, validation, and controller handlers. Servic
 | `src/repositories/dashboard.repository.js` | Knex.js | Repository | `db('table') / Knex query-builder methods` | Implements Knex aggregation queries used to build the dashboard summary. | `../config/database` - Provides the shared knex database instance. |
 | `src/repositories/fieldUpdate.repository.js` | Knex.js | Repository | `db('table') / Knex query-builder methods` | Implements Knex queries for field-update records. | `node:crypto` - Provides cryptographic and secure random-value utilities.<br>`../config/database` - Provides the shared knex database instance. |
 | `src/repositories/incident.repository.js` | Knex.js | Repository | `db('table') / Knex query-builder methods` | Implements Knex queries for incident records and related filtering or updates. | `node:crypto` - Provides cryptographic and secure random-value utilities.<br>`../config/database` - Provides the shared knex database instance.<br>`../config/constants` - Provides shared domain constants and enumerations. |
+| `src/repositories/lookup.repository.js` | Knex.js | Repository | `findXByCode(code, executor)` | Resolves role, category, severity, and status codes to normalized lookup records. | `../config/database` - Provides the shared knex database instance.<br>`roles`, `categories`, `severities`, `incident_statuses` - Provide normalized domain values. |
+| `src/repositories/location.repository.js` | Knex.js | Repository | `findOrCreate(location, executor)` | Resolves or creates normalized location records with transaction support. | `node:crypto` - Provides cryptographic UUID generation.<br>`../config/database` - Provides the shared knex database instance.<br>`locations` - Stores normalized location attributes. |
 | `src/repositories/photo.repository.js` | Knex.js | Repository | `db('table') / Knex query-builder methods` | Implements Knex queries for incident-photo metadata records. | `node:crypto` - Provides cryptographic and secure random-value utilities.<br>`../config/database` - Provides the shared knex database instance. |
 | `src/repositories/refreshToken.repository.js` | Knex.js | Repository | `db('table') / Knex query-builder methods` | Implements Knex persistence and lookup operations for refresh tokens. | `node:crypto` - Provides cryptographic and secure random-value utilities.<br>`../config/database` - Provides the shared knex database instance. |
 | `src/repositories/statusHistory.repository.js` | Knex.js | Repository | `db('table') / Knex query-builder methods` | Implements Knex queries for incident status-history records. | `../config/database` - Provides the shared knex database instance. |

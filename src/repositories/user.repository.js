@@ -1,31 +1,36 @@
 'use strict';
-const { randomUUID } = require('node:crypto'); // Provides cryptographic and secure random-value utilities.
+
+/**
+ * @file src/repositories/user.repository.js
+ * @framework Knex.js
+ * @layer Repository
+ * @description Implements user persistence and joins normalized role definitions.
+ * @signature db('users') / Knex query-builder methods
+ * @relationships
+ *   - `node:crypto`: Provides cryptographic UUID generation.
+ *   - `../config/database`: Provides the shared knex database instance.
+ *   - `roles`: Provides normalized user role codes.
+ */
+
+const { randomUUID } = require('node:crypto'); // Provides cryptographic UUID generation.
 const database = require('../config/database'); // Provides the shared knex database instance.
 
-const AUTH_COLUMNS = [
-  'id',
-  'full_name',
-  'email',
-  'password_hash',
-  'phone',
-  'role',
-  'is_active',
-  'last_login_at',
-  'created_at',
-  'updated_at',
+const USER_COLUMNS = [
+  'users.id',
+  'users.full_name',
+  'users.email',
+  'users.password_hash',
+  'users.phone',
+  'roles.code as role',
+  'users.is_active',
+  'users.last_login_at',
+  'users.created_at',
+  'users.updated_at',
 ];
 
-const PUBLIC_COLUMNS = [
-  'id',
-  'full_name',
-  'email',
-  'phone',
-  'role',
-  'is_active',
-  'last_login_at',
-  'created_at',
-  'updated_at',
-];
+function baseQuery(executor) {
+  return executor('users').innerJoin('roles', 'roles.id', 'users.role_id');
+}
 
 function toBoolean(value) {
   return value === true || value === 1 || value === '1';
@@ -50,17 +55,17 @@ function mapUser(row) {
 }
 
 async function findById(id, executor = database) {
-  const row = await executor('users').select(AUTH_COLUMNS).where({ id }).first();
+  const row = await baseQuery(executor).select(USER_COLUMNS).where('users.id', id).first();
   return mapUser(row);
 }
 
 async function findByIdForUpdate(id, executor = database) {
-  const row = await executor('users').select(AUTH_COLUMNS).where({ id }).forUpdate().first();
+  const row = await baseQuery(executor).select(USER_COLUMNS).where('users.id', id).forUpdate().first();
   return mapUser(row);
 }
 
 async function findByEmailForAuth(email, executor = database) {
-  const row = await executor('users').select(AUTH_COLUMNS).where({ email }).first();
+  const row = await baseQuery(executor).select(USER_COLUMNS).where('users.email', email).first();
   if (!row) {
     return null;
   }
@@ -71,26 +76,26 @@ async function findByEmailForAuth(email, executor = database) {
 }
 
 async function listUsers(filters, page, limit, executor = database) {
-  const query = executor('users');
+  const query = baseQuery(executor);
   if (filters.role) {
-    query.where('role', filters.role);
+    query.where('roles.code', filters.role);
   }
   if (typeof filters.is_active === 'boolean') {
-    query.where('is_active', filters.is_active);
+    query.where('users.is_active', filters.is_active);
   }
   if (filters.q) {
     const term = `%${filters.q.toLowerCase()}%`;
     query.where((builder) => {
-      builder.whereRaw('LOWER(full_name) LIKE ?', [term])
-        .orWhereRaw('LOWER(email) LIKE ?', [term]);
+      builder.whereRaw('LOWER(users.full_name) LIKE ?', [term])
+        .orWhereRaw('LOWER(users.email) LIKE ?', [term]);
     });
   }
 
   const totalRow = await query.clone().count({ total: '*' }).first();
   const rows = await query.clone()
-    .select(PUBLIC_COLUMNS)
-    .orderBy('created_at', 'desc')
-    .orderBy('id', 'asc')
+    .select(USER_COLUMNS.filter((column) => column !== 'users.password_hash'))
+    .orderBy('users.created_at', 'desc')
+    .orderBy('users.id', 'asc')
     .limit(limit)
     .offset((page - 1) * limit);
 
@@ -108,7 +113,7 @@ async function createUser(user, executor = database) {
     email: user.email,
     password_hash: user.password_hash,
     phone: user.phone,
-    role: user.role,
+    role_id: user.role_id,
     is_active: true,
   });
 
